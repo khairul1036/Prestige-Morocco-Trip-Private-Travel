@@ -1,21 +1,50 @@
 # Prestige Morocco Trip
 
-Morocco tours, day trips, airport transfers, and private transportation built with Wix Astro, TanStack Router, React, and Tailwind CSS.
+A multilingual travel website for exploring Morocco, planning private tours and day trips, and requesting airport transfers or private transportation.
 
-## Development
+**[Visit the live website](https://headless-toklkpzwoqp-cmsscaleup-140a.wix-site-host.com)**
+
+## Features
+
+- Browse tours and day trips from Marrakech and Casablanca. Share filtered listings using their URLs.
+- Request tour bookings, airport transfers, and private transportation through guided forms.
+- Explore the fleet, travel blog, and FAQs in English, French, or Spanish.
+- Preserve original WordPress slugs and provide a sitemap for search engines.
+
+## Technology
+
+The site uses Astro and React with TanStack Router, TypeScript, and Tailwind CSS. Wix hosts the site, and the server validates booking and contact requests with Zod before saving them to Wix CMS.
+
+## Local development
 
 You need Node.js 24.22.1 or newer and npm.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
-## Build
+Store local environment settings in `.env` or `.env.local`. Git ignores both files. Booking and contact submissions require a connected Wix site with the `BookingRequests` and `ContactSubmissions` collections.
+
+## Build and checks
 
 ```sh
 npm run build
+npm test
+npm run lint
+npm run i18n:check
 ```
+
+## Content and routes
+
+| Location | What belongs there |
+| --- | --- |
+| `src/content/` | Tour, FAQ, blog, legal, and image catalogs |
+| `src/lib/site.ts` | Shared business details and site settings |
+| `public/assets/` | Local photos referenced by name in `src/content/images.json` |
+| `src/routes/` | Page routes, including blog posts served by `$slug.tsx` |
+
+Tour listings and homepage search use `parseTourSearch` and `filterTours` from `src/lib/catalog.ts` to interpret the same URL filters.
 
 ## Localization
 

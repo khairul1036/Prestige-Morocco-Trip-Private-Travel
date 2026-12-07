@@ -1,0 +1,131 @@
+---
+import "../styles.css";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+import { attachRouterServerSsrUtils } from "@tanstack/react-router/ssr/server";
+import { App } from "@/components/App";
+import { SITE } from "@/lib/site";
+import { getRouter } from "@/router";
+import { LOCALES, LANGUAGES, parseLocalePath } from "@/lib/i18n/locales";
+import { copyFrom, makeI18n } from "@/lib/i18n/messages";
+import { localizedMetadata } from "@/lib/i18n/metadata";
+import { getCatalog } from "@/lib/i18n/resources";
+import faq from "@/content/faq.json";
+
+const { locale, path } = parseLocalePath(Astro.url.pathname);
+if (locale !== "en" && /^\/(?:checkout|__ecom\/checkout)\/?$/.test(path)) {
+  return Astro.redirect(path.replace(/\/$/, "") + Astro.url.search, 302);
+}
+const initialUrl = Astro.url.pathname + Astro.url.search;
+const router = getRouter(initialUrl, locale);
+attachRouterServerSsrUtils({ router, manifest: undefined });
+await router.load();
+const result = router._serverResult;
+const redirect = result?.type === "redirect" ? result.redirect : undefined;
+const redirectTo = redirect?.headers.get("Location");
+if (redirectTo?.startsWith("/") && !redirectTo.startsWith("//")) {
+  return Astro.redirect(redirectTo, redirect?.status ?? 302);
+}
+const status = result?.type === "render" ? result.status : 200;
+if (status === 404 || status >= 500) Astro.response.status = status;
+const i18n = makeI18n(locale, await getCatalog(locale));
+const copy = copyFrom(i18n);
+const meta = localizedMetadata(router.state.matches, initialUrl, locale, copy, status === 404);
+const appHtml = renderToString(createElement(App, { locale, router, i18n }));
+await router.serverSsr?.dehydrate();
+const hydrationScripts = router.serverSsr?.takeInitialHydrationScriptTags();
+router.serverSsr?.cleanup();
+
+const ORGANIZATION_LD = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "TravelAgency",
+  name: SITE.name,
+  url: SITE.url,
+  telephone: "+212666395574",
+  email: SITE.email,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "7-23 Rue de La Kasbah",
+    addressLocality: "Marrakesh",
+    postalCode: "40000",
+    addressCountry: "MA",
+  },
+  sameAs: [SITE.facebook, SITE.instagram],
+});
+
+const structuredData = router.state.matches
+  .filter((match) => match.routeId !== "__root__")
+  .flatMap((match) => match.headScripts ?? [])
+  .filter((script) => script?.type === "application/ld+json" && typeof script.children === "string")
+  .map((script) => {
+    const localFields = new Set(["name", "headline", "description", "text", "touristType"]);
+    const data = JSON.parse(script!.children!);
+    const answers = data["@type"] === "FAQPage"
+      ? new Map(faq.flatMap(({ items }) => items.map(({ a }) => [a.join(" "), a] as const)))
+      : undefined;
+    if (data["@type"] === "BlogPosting") data.inLanguage = locale;
+    return JSON.stringify(data, (key, value) => {
+      if (key === "text" && typeof value === "string") {
+        const paragraphs = answers?.get(value);
+        if (paragraphs) return paragraphs.map((paragraph) => copy(paragraph)).join(" ");
+      }
+      if (key === "itinerary" && Array.isArray(value)) {
+        return value.map((entry) => {
+          if (typeof entry !== "string") return entry;
+          const numbered = /^([^:]+):\s(.*)$/.exec(entry);
+          return numbered ? `${copy(numbered[1])}: ${copy(numbered[2])}` : copy(entry);
+        });
+      }
+      return localFields.has(key) && typeof value === "string" ? copy(value) : value;
+    }).replaceAll("<", "\\u003c");
+  });
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    <meta name="author" content={SITE.name} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:type" content={meta.ogType} />
+    <meta property="og:url" content={meta.canonical} />
+    <meta property="og:locale" content={meta.ogLocale} />
+    {LOCALES.filter((language) => language !== locale).map((language) => (
+      <meta property="og:locale:alternate" content={LANGUAGES[language].og} />
+    ))}
+    <meta name="twitter:card" content="summary_large_image" />
+    {meta.image && <meta property="og:image" content={meta.image} />}
+    {meta.image && <meta name="twitter:image" content={meta.image} />}
+    {meta.noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={meta.canonical} />
+    {meta.alternates.map(({ locale: language, href }) => (
+      <link rel="alternate" hreflang={language} href={href} data-locale-alternate />
+    ))}
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap"
+    />
+    <script type="application/ld+json" set:html={ORGANIZATION_LD} />
+    {structuredData.map((json) => <script type="application/ld+json" set:html={json} />)}
+  </head>
+  <body>
+    <div id="site-app" data-locale={locale} set:html={appHtml} />
+    {hydrationScripts?.before.map(({ attrs, children }) => (
+      <script is:inline {...attrs} set:html={children} />
+    ))}
+    <script>
+      import "@vitejs/plugin-react/preamble";
+      import { hydrateApp } from "@/components/hydrate-app";
+
+      void hydrateApp().catch((error: unknown) => console.error("Could not activate website controls", error));
+    </script>
+  </body>
+</html>

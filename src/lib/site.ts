@@ -11,7 +11,7 @@ export const SITE = {
   email: "prestigemoroccotrips@gmail.com",
   emailDisplay: "Prestigemoroccotrips@gmail.com",
   hours: "24h - 7/7days",
-  address: "7-23 Rue de La Kasbah, Marrakesh Morocco, 40000.",
+  address: "7-23 Rue de la Kasbah, 40000 Marrakech, Morocco",
   whatsappNumber: "212666395574",
   facebook: "https://www.facebook.com/said.achbani.14?mibextid=ZbWKwL",
   instagram: "https://www.instagram.com/prestige_morocco_trip/profilecard/?igsh=NjdwazB6dXhxZHR0",
@@ -246,7 +246,7 @@ export const VEHICLES = [
         "Versatile for city transfers, sightseeing tours, and private events. Offers a blend of comfort and sophistication for tourists, professionals, and families.",
       ],
     ],
-    images: ["vito-1", "vito-2", "vito-3", "vito-4", "vito-5"],
+    images: ["fleet-mercedes-vans", "fleet-van-interior", "fleet-van-airport", "vito-3", "vito-5"],
   },
   {
     id: "toyota-prado-tx",
@@ -301,7 +301,7 @@ export const TARGET_SERVICES = [
     id: "day-trips-from-marrakech",
     badge: "1-Day Excursions",
     title: "Day Trips from Marrakech",
-    text: "Guided full-day escapes from Marrakech to the Atlas Mountains, Ourika Valley, Ouzoud Waterfalls, Ait Ben Haddou, and Essaouira.",
+    text: "Guided full-day escapes from Marrakech to the Atlas Mountains, Ourika Valley, Ouzoud Waterfalls, Aït Ben Haddou, and Essaouira.",
     image: "svc-daytrips",
     cta: "Explore Day Trips",
     to: "/tours-programs-day-trips-from-marrakech" as const,
@@ -322,6 +322,7 @@ export const ONLINE_SERVICES = [
   {
     id: "ourika-atlas-mountains-and-3-valley",
     title: "Ourika atlas mountains and 3 valley",
+    displayTitle: "Ourika, the Atlas Mountains and Three Valleys",
     duration: "9 hr",
     price: "MAD 200",
     image: "about-5",
@@ -329,6 +330,7 @@ export const ONLINE_SERVICES = [
   {
     id: "marrakech-transfer",
     title: "Marrakech transfer",
+    displayTitle: "Marrakech Transfer",
     duration: "30 min",
     price: "MAD 200",
     image: "transfer-book",
@@ -345,7 +347,14 @@ export const ABOUT = {
     "For Tourists: Our dedicated team, composed of seasoned travelers, transcends the ordinary by crafting bespoke experiences. We meticulously curate extraordinary memories, ensuring each journey unfolds as a cherished tapestry of adventures. From seamless airport transfers to enchanting sightseeing tours, immersive touring experiences, exhilarating day trips, and culturally rich excursions, we possess the resources to bring your unique vision to life. We understand that travel is more than reaching a destination; it’s the transformative journey along the way.",
     "For Professionals: Acknowledging the demands of the modern professional world, we specialize in providing elite private transfers and tailored transportation solutions for various events. Our services are meticulously designed to meet your business needs, promising punctuality, reliability, and a touch of sophistication for corporate events, conferences, and meetings.",
   ],
-  gallery: ["about-1", "about-2", "about-3", "about-4", "about-5", "about-6"],
+  gallery: [
+    { name: "about-1", alt: "Ouzoud waterfalls guided hike and boat trip" },
+    { name: "about-2", alt: "Hot air balloons over Marrakech" },
+    { name: "about-3", alt: "Merzouga desert camp" },
+    { name: "about-4", alt: "Mediterranean coast of Morocco" },
+    { name: "about-5", alt: "Ourika Valley in the Atlas Mountains" },
+    { name: "about-6", alt: "Agafay desert dinner show" },
+  ],
   after: [
     "For Families: Recognizing the desire for enriching family experiences, we excel in crafting journeys that cater to all ages. From thoughtfully planned itineraries to family-friendly tours and excursions, we ensure your travel experience is seamless, filled with shared moments and joyous memories.",
     "So, when you’re poised to transform your travel dreams into reality, seeking a journey that transcends the ordinary, Prestige Morocco Trip is your gateway to opulent adventure. Your extraordinary sojourn commences with us. Let’s traverse the world together, unlocking one unforgettable destination at a time.",

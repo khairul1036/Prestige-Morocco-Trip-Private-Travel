@@ -1,4 +1,4 @@
-import { LANGUAGES } from "@/lib/i18n/locales";
+import { calendarDateLabel } from "@/lib/i18n/locales";
 import { useCopy, useLocale } from "@/lib/i18n/react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { CalendarDays } from "lucide-react";
@@ -44,7 +44,7 @@ function Page() {
   const copy = useCopy();
   const { post } = Route.useLoaderData();
   const others = blogData.filter((p) => p.slug !== post.slug);
-  const date = new Date(`${post.date}T00:00:00Z`).toLocaleDateString(LANGUAGES[useLocale()].intl, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const date = calendarDateLabel(post.date, useLocale());
   return (
     <>
       <PageHero compact title={copy(post.title)} crumbs={[{ label: "Blog", to: "/blog" }, { label: post.title }]} />

@@ -19,7 +19,7 @@ if (locale !== "en" && /^\/(?:checkout|__ecom\/checkout)\/?$/.test(path)) {
 const initialUrl = Astro.url.pathname + Astro.url.search;
 const router = getRouter(initialUrl, locale);
 attachRouterServerSsrUtils({ router, manifest: undefined });
-await router.load();
+const [catalog] = await Promise.all([getCatalog(locale), router.load()]);
 const result = router._serverResult;
 const redirect = result?.type === "redirect" ? result.redirect : undefined;
 const redirectTo = redirect?.headers.get("Location");
@@ -28,7 +28,7 @@ if (redirectTo?.startsWith("/") && !redirectTo.startsWith("//")) {
 }
 const status = result?.type === "render" ? result.status : 200;
 if (status === 404 || status >= 500) Astro.response.status = status;
-const i18n = makeI18n(locale, await getCatalog(locale));
+const i18n = makeI18n(locale, catalog);
 const copy = copyFrom(i18n);
 const meta = localizedMetadata(router.state.matches, initialUrl, locale, copy, status === 404);
 const appHtml = renderToString(createElement(App, { locale, router, i18n }));

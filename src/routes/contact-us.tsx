@@ -21,7 +21,7 @@ function Page() {
       <section className="container-site py-16 lg:py-20">
         <div className="mx-auto max-w-4xl text-center">
           <h2 className="text-3xl font-semibold md:text-[2.4rem]">{copy("Contact us")}</h2>
-          <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{CONTACT_INTRO}</p>
+          <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{copy(CONTACT_INTRO)}</p>
         </div>
         <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_1.4fr]">
           <div className="space-y-5">
@@ -29,14 +29,14 @@ function Page() {
               <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><MapPin className="size-6" aria-hidden="true" /></span>
               <div>
                 <h3 className="text-lg font-semibold">{copy("Location")}</h3>
-                <p className="text-muted-foreground">{SITE.address}</p>
+                <p className="text-muted-foreground">{copy(SITE.address)}</p>
               </div>
             </div>
             <div className="flex gap-4 rounded-xl border border-border p-5">
               <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Phone className="size-6" aria-hidden="true" /></span>
               <div>
                 <h3 className="text-lg font-semibold">{copy("Contact")}</h3>
-                <p><a href={SITE.phoneHref} className="text-muted-foreground hover:text-gold-deep">+212 (0) 666-395574</a></p>
+                <p><a href={SITE.phoneHref} className="text-muted-foreground hover:text-gold-deep">{SITE.phoneDisplay}</a></p>
                 <p><a href={SITE.phone2Href} className="text-muted-foreground hover:text-gold-deep">{SITE.phone2Display}</a></p>
               </div>
             </div>
@@ -68,7 +68,7 @@ function Page() {
       <section aria-label={copy("Map")}>
         <iframe
           title={copy("Prestige Morocco Trip location on Google Maps")}
-          src={`https://www.google.com/maps?q=${encodeURIComponent("7-23 Rue de La Kasbah, Marrakesh 40000, Morocco")}&output=embed`}
+          src={`https://www.google.com/maps?q=${encodeURIComponent(SITE.address)}&output=embed`}
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
           className="block h-96 w-full border-0"

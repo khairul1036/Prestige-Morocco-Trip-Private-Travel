@@ -1,16 +1,9 @@
 import { z } from "zod";
-import type { Copy } from "./i18n/messages";
+import { isUpcomingDate } from "./inquiry-validation";
+
+export { fieldErrorLabel, fieldErrors, isUpcomingDate, type FieldError } from "./inquiry-validation";
 
 const optionalText = (max: number) => z.string().trim().max(max).optional();
-
-/** True when the yyyy-mm-dd date is today or later (one day of slack for time zones). */
-export function isUpcomingDate(value: string, now: Date = new Date()): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(`${value}T00:00:00Z`);
-  if (Number.isNaN(date.getTime())) return false;
-  const floor = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - 1));
-  return date.getTime() >= floor.getTime();
-}
 
 const person = {
   fullName: z.string().trim().min(2, "Please enter your full name").max(100),
@@ -53,20 +46,3 @@ export const contactSchema = z.object({
 });
 
 export type ContactInput = z.infer<typeof contactSchema>;
-
-/** Field name -> first error message, for showing next to inputs. */
-export function fieldErrors(error: z.ZodError, copy?: Copy): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const issue of error.issues) {
-    const key = String(issue.path[0] ?? "form");
-    if (key in out) continue;
-    if (copy && issue.code === "too_big" && issue.origin === "string") {
-      out[key] = copy("Use no more than {{limit}} characters.", { limit: issue.maximum });
-    } else if (copy && issue.code === "too_big" && issue.origin === "number") {
-      out[key] = copy("Enter a number no greater than {{limit}}.", { limit: issue.maximum });
-    } else {
-      out[key] = copy ? copy(issue.message) : issue.message;
-    }
-  }
-  return out;
-}

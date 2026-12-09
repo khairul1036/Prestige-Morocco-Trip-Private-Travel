@@ -53,13 +53,13 @@ function Page() {
                 value={c.category}
                 className="rounded-full border border-border px-4 py-2.5 text-base data-[state=active]:border-secondary data-[state=active]:bg-secondary data-[state=active]:text-secondary-foreground"
               >
-                {c.category}
+                {copy(c.category)}
               </TabsTrigger>
             ))}
           </TabsList>
           {faqData.map((c) => (
             <TabsContent key={c.category} value={c.category} className="mt-8">
-              <h3 className="sr-only">{c.category}</h3>
+              <h3 className="sr-only">{copy(c.category)}</h3>
               <Accordion type="single" collapsible className="space-y-3">
                 {c.items.map((item) => (
                   <AccordionItem key={item.q} value={item.q} className="rounded-xl border border-border bg-card px-5 shadow-card data-[state=open]:border-primary">

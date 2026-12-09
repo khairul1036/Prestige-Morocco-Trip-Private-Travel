@@ -23,7 +23,7 @@ export type Tour = {
 
 export const TOURS = toursData as Tour[];
 
-export type SiteImage = { url: string; w: number; h: number };
+export type SiteImage = { url: string; w: number; h: number; alt?: string; small?: string };
 const IMAGES = imagesData as Record<string, SiteImage>;
 
 export function image(name: string): SiteImage | undefined {
@@ -141,7 +141,10 @@ export function parseTourSearch(search: Record<string, unknown>): TourFilters {
   const out: TourFilters = {};
   for (const key of FILTER_KEYS) {
     const v = search[key];
-    if (typeof v === "string" && v.trim() !== "") out[key] = v.trim().slice(0, 80);
+    if (typeof v === "string" && v.trim() !== "") {
+      const value = v.trim().slice(0, 80);
+      out[key] = key === "destination" && /^Ait Ben Haddou$/.test(value) ? "Aït Ben Haddou" : value;
+    }
     else if (typeof v === "number") out[key] = String(v);
   }
   return out;

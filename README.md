@@ -48,7 +48,7 @@ Tour listings and homepage search use `parseTourSearch` and `filterTours` from `
 
 ## Localization
 
-English keeps the original URLs. French and Spanish use `/fr/` and `/es/` with the same slugs, query parameters, and anchor links. The header stores the chosen language in local storage. A direct link to a French or Spanish page takes precedence over a saved preference.
+English keeps the original URLs. French and Spanish use `/fr/` and `/es/` with the same slugs, query parameters, and anchor links. The URL determines the language. The header updates the URL and stores the current language in local storage. Switching languages within a page keeps the form mounted and retains entered values.
 
 After adding public copy, run the local translation workflow.
 
@@ -62,7 +62,7 @@ The setup step installs Transformers.js into the ignored `.wix` directory. The f
 
 The translation models come from Helsinki-NLP and run with the published ONNX conversions. [English to French](https://huggingface.co/Xenova/opus-mt-en-fr), [English to Spanish](https://huggingface.co/onnx-community/opus-mt-en-es).
 
-Use `const copy = useCopy()` and `copy("English source text")` for React copy. The extractor also reads route metadata, form messages, and the public tour, blog, FAQ, and legal catalogs. Update the existing data file when editing content. Keep original slugs, query values, identifiers, and submitted booking values in the source data. Reviewed terminology is stored in `scripts/localization-edits.json` and survives regeneration.
+Use `const copy = useCopy()` and `copy("English source text")` for React copy. The extractor also reads route metadata, form messages, public tour, blog, FAQ and legal content, and image descriptions. Review generated strings in `src/locales/fr.json` and `src/locales/es.json`. Existing catalog entries take precedence over model output and overrides. Keep original slugs, query values, identifiers, and submitted booking values in the source data. The catalog check validates UTF-8 text, translation coverage, interpolation tokens, and English strings deliberately shared across languages in `scripts/localization-shared.json`.
 
 For Wix CMS content, `src/content/wix-localization.json` is an optional export of **public** display fields. Supply a JSON array of `{ "collectionId": "...", "_id": "...", "fields": { "title": "..." } }` records with the original Wix item IDs. The generator adds each collection, item ID, and field path to `src/locales/content-index.json`. Use `localizedField` to resolve an indexed field when rendering the matching public item. The repository currently uses Wix CMS to write booking and contact submissions. Keep those collections and all other visitor records out of localization exports.
 

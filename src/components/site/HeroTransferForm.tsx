@@ -3,8 +3,7 @@ import { travelDateLabel } from "@/lib/i18n/locales";
 import { useId, useState } from "react";
 import { CalendarDays, Car, CheckCircle2, Clock, Loader2, MapPin, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { submitBooking } from "@/lib/inquiries.functions";
-import { bookingSchema, fieldErrors, isUpcomingDate } from "@/lib/inquiry-schema";
+import { fieldErrorLabel, fieldErrors, type FieldError, isUpcomingDate } from "@/lib/inquiry-validation";
 import { VEHICLES } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { Honeypot, todayIso } from "./form-kit";
@@ -29,6 +28,10 @@ const fieldBase =
 
 const labelBase = "mb-1 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-primary drop-shadow-xs";
 
+function loadTransferSubmission() {
+  return Promise.all([import("@/lib/inquiry-schema"), import("@/lib/inquiries.functions")]);
+}
+
 export function HeroTransferForm() {
   const copy = useCopy();
   const locale = useLocale();
@@ -48,7 +51,7 @@ export function HeroTransferForm() {
   const [phone, setPhone] = useState("");
   const [website, setWebsite] = useState("");
 
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, FieldError>>({});
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -70,38 +73,41 @@ export function HeroTransferForm() {
     if (validateTrip()) {
       setServerError(null);
       setStep("contact");
+      void loadTransferSubmission().catch(() => undefined);
     }
   }
 
   async function handleConfirm(e: React.FormEvent) {
     e.preventDefault();
-    const pax = Number(passengers);
-    const parsed = bookingSchema.safeParse({
-      kind: "transfer",
-      service: `Airport Transfer: ${pickup.trim()} to ${dropoff.trim()}`,
-      travelDate: date,
-      adults: pax,
-      children: 0,
-      pickup: pickup.trim(),
-      dropoff: dropoff.trim(),
-      fullName,
-      email,
-      phone,
-      details: {
-        pickupTime: time,
-        vehicle,
-        passengers: String(pax),
-      },
-      ...(website ? { website } : {}),
-    });
-
-    const errs = parsed.success ? {} : fieldErrors(parsed.error, copy);
-    setErrors(errs);
-    if (!parsed.success || Object.keys(errs).length > 0) return;
-
+    if (busy) return;
     setBusy(true);
     setServerError(null);
     try {
+      const [{ bookingSchema }, { submitBooking }] = await loadTransferSubmission();
+      const pax = Number(passengers);
+      const parsed = bookingSchema.safeParse({
+        kind: "transfer",
+        service: `Airport Transfer: ${pickup.trim()} to ${dropoff.trim()}`,
+        travelDate: date,
+        adults: pax,
+        children: 0,
+        pickup: pickup.trim(),
+        dropoff: dropoff.trim(),
+        fullName,
+        email,
+        phone,
+        details: {
+          pickupTime: time,
+          vehicle,
+          passengers: String(pax),
+        },
+        ...(website ? { website } : {}),
+      });
+
+      const errs = parsed.success ? {} : fieldErrors(parsed.error);
+      setErrors(errs);
+      if (!parsed.success || Object.keys(errs).length > 0) return;
+
       const res = await submitBooking({ data: parsed.data });
       if (res.ok) {
         setStep("done");
@@ -140,7 +146,7 @@ export function HeroTransferForm() {
           <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden="true" />
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-primary">{copy("Request Received")}</p>
-            <h2 className="mt-1 text-xl font-semibold text-secondary-foreground">{copy("Transfer Booking Confirmed")}</h2>
+            <h2 className="mt-1 text-xl font-semibold text-secondary-foreground">{copy("Your transfer request has been sent")}</h2>
             <p className="mt-2 text-sm leading-relaxed text-secondary-foreground/80">{copy("Thank you,")}{" "}<strong className="text-secondary-foreground">{fullName.trim()}</strong>{copy(". Your pickup from")}{" "}<strong className="text-secondary-foreground">{pickup}</strong>{" "}{copy("to")}{" "}
               <strong className="text-secondary-foreground">{dropoff}</strong>{" "}{copy("on")}{" "}
               <strong className="text-secondary-foreground">
@@ -187,7 +193,7 @@ export function HeroTransferForm() {
               ))}
             </datalist>
             {errors["pickup"] && (
-              <p className="mt-1 text-xs text-red-300">{copy(errors["pickup"])}</p>
+              <p className="mt-1 text-xs text-red-300">{fieldErrorLabel(errors["pickup"], copy)}</p>
             )}
           </div>
 
@@ -210,7 +216,7 @@ export function HeroTransferForm() {
               ))}
             </datalist>
             {errors["dropoff"] && (
-              <p className="mt-1 text-xs text-red-300">{copy(errors["dropoff"])}</p>
+              <p className="mt-1 text-xs text-red-300">{fieldErrorLabel(errors["dropoff"], copy)}</p>
             )}
           </div>
 
@@ -219,14 +225,14 @@ export function HeroTransferForm() {
               <CalendarDays className="size-3.5" aria-hidden="true" />{copy("Pickup Date")}</label>
             <input
               id="hero-date"
-              type="date"
+              type="date" lang={locale}
               min={todayIso()}
               value={date}
               onChange={(e) => setDate(e.target.value)}
               aria-invalid={Boolean(errors["date"])}
               className={cn(fieldBase, "[color-scheme:dark]", errors["date"] && "border-destructive")}
             />
-            {errors["date"] && <p className="mt-1 text-xs text-red-300">{copy(errors["date"])}</p>}
+            {errors["date"] && <p className="mt-1 text-xs text-red-300">{fieldErrorLabel(errors["date"], copy)}</p>}
           </div>
 
           <div>
@@ -234,13 +240,13 @@ export function HeroTransferForm() {
               <Clock className="size-3.5" aria-hidden="true" />{copy("Pickup Time")}</label>
             <input
               id="hero-time"
-              type="time"
+              type="time" lang={locale}
               value={time}
               onChange={(e) => setTime(e.target.value)}
               aria-invalid={Boolean(errors["time"])}
               className={cn(fieldBase, "[color-scheme:dark]", errors["time"] && "border-destructive")}
             />
-            {errors["time"] && <p className="mt-1 text-xs text-red-300">{copy(errors["time"])}</p>}
+            {errors["time"] && <p className="mt-1 text-xs text-red-300">{fieldErrorLabel(errors["time"], copy)}</p>}
           </div>
 
           <div>
@@ -257,7 +263,7 @@ export function HeroTransferForm() {
               className={cn(fieldBase, errors["passengers"] && "border-destructive")}
             />
             {errors["passengers"] && (
-              <p className="mt-1 text-xs text-red-300">{copy(errors["passengers"])}</p>
+              <p className="mt-1 text-xs text-red-300">{fieldErrorLabel(errors["passengers"], copy)}</p>
             )}
           </div>
 
@@ -279,7 +285,7 @@ export function HeroTransferForm() {
               <option value="No preference" className="bg-navy-deep text-secondary-foreground">{copy("No preference")}</option>
             </select>
             {errors["vehicle"] && (
-              <p className="mt-1 text-xs text-red-300">{copy(errors["vehicle"])}</p>
+              <p className="mt-1 text-xs text-red-300">{fieldErrorLabel(errors["vehicle"], copy)}</p>
             )}
           </div>
 
@@ -322,7 +328,7 @@ export function HeroTransferForm() {
               className={cn(fieldBase, errors["fullName"] && "border-destructive")}
             />
             {errors["fullName"] && (
-              <p className="mt-1 text-xs text-red-300">{copy(errors["fullName"])}</p>
+              <p className="mt-1 text-xs text-red-300">{fieldErrorLabel(errors["fullName"], copy)}</p>
             )}
           </div>
 
@@ -337,7 +343,7 @@ export function HeroTransferForm() {
               aria-invalid={Boolean(errors["email"])}
               className={cn(fieldBase, errors["email"] && "border-destructive")}
             />
-            {errors["email"] && <p className="mt-1 text-xs text-red-300">{copy(errors["email"])}</p>}
+            {errors["email"] && <p className="mt-1 text-xs text-red-300">{fieldErrorLabel(errors["email"], copy)}</p>}
           </div>
 
           <div>
@@ -351,7 +357,7 @@ export function HeroTransferForm() {
               aria-invalid={Boolean(errors["phone"])}
               className={cn(fieldBase, errors["phone"] && "border-destructive")}
             />
-            {errors["phone"] && <p className="mt-1 text-xs text-red-300">{copy(errors["phone"])}</p>}
+            {errors["phone"] && <p className="mt-1 text-xs text-red-300">{fieldErrorLabel(errors["phone"], copy)}</p>}
           </div>
 
           {serverError && (

@@ -5,7 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { submitBooking } from "@/lib/inquiries.functions";
-import { bookingSchema, fieldErrors, isUpcomingDate, type BookingInput } from "@/lib/inquiry-schema";
+import { bookingSchema, fieldErrors, type FieldError, isUpcomingDate, type BookingInput } from "@/lib/inquiry-schema";
 import { getServiceOption, groupedOptions, serviceLabel, SERVICE_OPTIONS, type ServiceOption } from "@/lib/booking-options";
 import { SITE, whatsappLink } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -41,7 +41,7 @@ export function BookingWizard({ options = SERVICE_OPTIONS, initialService, initi
   const [country, setCountry] = useState("");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, FieldError>>({});
 
   const inquiry = useInquiry<BookingInput>(submitBooking);
   const option = getServiceOption(serviceId);
@@ -73,7 +73,7 @@ export function BookingWizard({ options = SERVICE_OPTIONS, initialService, initi
     const extra: Record<string, string> = {};
     if (upTo >= 1 && !travelDate) extra["travelDate"] = "Please choose your preferred travel date";
     const parsed = bookingSchema.safeParse(payload());
-    const all = { ...(parsed.success ? {} : fieldErrors(parsed.error, copy)), ...extra };
+    const all = { ...(parsed.success ? {} : fieldErrors(parsed.error)), ...extra };
     const relevant = STEP_FIELDS.slice(0, upTo + 1).flat();
     const shown = Object.fromEntries(Object.entries(all).filter(([k]) => relevant.includes(k)));
     setErrors(shown);
@@ -110,7 +110,7 @@ export function BookingWizard({ options = SERVICE_OPTIONS, initialService, initi
 
   const summary: [string, string][] = [
     ["Tour or service", serviceLabel(option, copy) ?? "—"],
-    ["Price", option?.price ?? "On request — we will send you a quote"],
+    ["Price", copy(option?.price ?? "On request — we will send you a quote")],
     ["Travel date", travelDateLabel(travelDate, locale) || "—"],
     ["Travelers", `${copy(adults === 1 ? "{{count}} adult" : "{{count}} adults", { count: adults })}${children ? ", " + copy(children === 1 ? "{{count}} child" : "{{count}} children", { count: children }) : ""}`],
     ...(pickup.trim() ? ([["Pickup location", pickup]] as [string, string][]) : []),
@@ -127,7 +127,7 @@ export function BookingWizard({ options = SERVICE_OPTIONS, initialService, initi
     <div className="rounded-xl border border-border bg-card p-5 shadow-card sm:p-8">
       <ol className="mb-8 grid grid-cols-4 gap-2" aria-label={copy("Booking steps")}>
         {STEPS.map((label, i) => (
-          <li key={label} aria-current={i === step ? "step" : undefined} className="flex flex-col items-center gap-2 text-center">
+          <li key={label} aria-current={i === step ? "step" : undefined} className="flex min-w-0 flex-col items-center gap-2 text-center">
             <span
               className={cn(
                 "flex size-9 items-center justify-center rounded-full border-2 text-sm font-semibold",
@@ -138,8 +138,8 @@ export function BookingWizard({ options = SERVICE_OPTIONS, initialService, initi
             >
               {i < step ? <Check className="size-4" aria-hidden="true" /> : i + 1}
             </span>
-            <span className={cn("text-xs sm:text-sm", i === step ? "font-semibold" : "text-muted-foreground")}>
-              {label}
+            <span className={cn("w-full wrap-break-word text-xs sm:text-sm", i === step ? "font-semibold" : "text-muted-foreground")}>
+              {copy(label)}
             </span>
           </li>
         ))}
@@ -157,7 +157,7 @@ export function BookingWizard({ options = SERVICE_OPTIONS, initialService, initi
         <Honeypot value={website} onChange={setWebsite} />
 
         {step === 0 && (
-          <Field label={copy("Select a tour or service")} required error={errors["service"]}>
+          <Field label={"Select a tour or service"} required error={errors["service"]}>
             {(p) => (
               <select {...p} value={serviceId} onChange={(e) => setServiceId(e.target.value)} className={inputClass}>
                 <option value="">{copy("Choose…")}</option>
@@ -182,28 +182,28 @@ export function BookingWizard({ options = SERVICE_OPTIONS, initialService, initi
               <span className="text-muted-foreground">{copy("Selected:")}{" "}</span>
               <strong>{serviceLabel(option, copy)}</strong>
             </p>
-            <Field label={copy("Preferred travel date")} required error={errors["travelDate"]} className="sm:col-span-2">
+            <Field label={"Preferred travel date"} required error={errors["travelDate"]} className="sm:col-span-2">
               {(p) => (
-                <input {...p} type="date" min={todayIso()} value={travelDate} onChange={(e) => setTravelDate(e.target.value)} className={inputClass} />
+                <input {...p} type="date" lang={locale} min={todayIso()} value={travelDate} onChange={(e) => setTravelDate(e.target.value)} className={inputClass} />
               )}
             </Field>
-            <Field label={copy("Adults")} required error={errors["adults"]}>
+            <Field label={"Adults"} required error={errors["adults"]}>
               {(p) => <Stepper id={p.id} value={adults} min={1} onChange={setAdults} label={copy("adults")} />}
             </Field>
-            <Field label={copy("Children")} error={errors["children"]}>
+            <Field label={"Children"} error={errors["children"]}>
               {(p) => <Stepper id={p.id} value={children} min={0} onChange={setChildren} label={copy("children")} />}
             </Field>
-            <Field label={copy("Pickup location")} error={errors["pickup"]} className={showDropoff ? "" : "sm:col-span-2"}>
+            <Field label={"Pickup location"} error={errors["pickup"]} className={showDropoff ? "" : "sm:col-span-2"}>
               {(p) => (
                 <input {...p} value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder={copy("Hotel, riad, airport…")} maxLength={200} className={inputClass} />
               )}
             </Field>
             {showDropoff && (
-              <Field label={copy("Drop-off location")} error={errors["dropoff"]}>
+              <Field label={"Drop-off location"} error={errors["dropoff"]}>
                 {(p) => <input {...p} value={dropoff} onChange={(e) => setDropoff(e.target.value)} maxLength={200} className={inputClass} />}
               </Field>
             )}
-            <Field label={copy("Additional requirements")} className="sm:col-span-2">
+            <Field label={"Additional requirements"} className="sm:col-span-2">
               {(p) => (
                 <textarea {...p} value={requirements} onChange={(e) => setRequirements(e.target.value)} rows={3} maxLength={200} className={cn(inputClass, "h-auto py-3")} />
               )}
@@ -213,19 +213,19 @@ export function BookingWizard({ options = SERVICE_OPTIONS, initialService, initi
 
         {step === 2 && (
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field label={copy("Full name")} required error={errors["fullName"]}>
+            <Field label={"Full name"} required error={errors["fullName"]}>
               {(p) => <input {...p} autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} className={inputClass} />}
             </Field>
-            <Field label={copy("Email address")} required error={errors["email"]}>
+            <Field label={"Email address"} required error={errors["email"]}>
               {(p) => <input {...p} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={200} className={inputClass} />}
             </Field>
-            <Field label={copy("Phone number")} required error={errors["phone"]}>
+            <Field label={"Phone number"} required error={errors["phone"]}>
               {(p) => <input {...p} type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} className={inputClass} />}
             </Field>
-            <Field label={copy("Country")} error={errors["country"]}>
+            <Field label={"Country"} error={errors["country"]}>
               {(p) => <input {...p} autoComplete="country-name" value={country} onChange={(e) => setCountry(e.target.value)} maxLength={80} className={inputClass} />}
             </Field>
-            <Field label={copy("Additional message")} error={errors["message"]} className="sm:col-span-2">
+            <Field label={"Additional message"} error={errors["message"]} className="sm:col-span-2">
               {(p) => <textarea {...p} value={message} onChange={(e) => setMessage(e.target.value)} rows={4} maxLength={2000} className={cn(inputClass, "h-auto py-3")} />}
             </Field>
           </div>

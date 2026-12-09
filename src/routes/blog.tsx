@@ -1,4 +1,5 @@
-import { useCopy } from "@/lib/i18n/react";
+import { useCopy, useLocale } from "@/lib/i18n/react";
+import { calendarDateLabel } from "@/lib/i18n/locales";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarDays, SearchX } from "lucide-react";
@@ -18,12 +19,9 @@ export const Route = createFileRoute("/blog")({
   component: Page,
 });
 
-function formatDate(iso: string) {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-}
-
 function Page() {
   const copy = useCopy();
+  const locale = useLocale();
   const [q, setQ] = useState("");
   const term = q.trim().toLowerCase();
   const posts = blogData.filter((p) =>
@@ -56,7 +54,7 @@ function Page() {
                   <div className="flex flex-1 flex-col p-6">
                     <p className="flex items-center gap-2 text-[0.95rem] text-gold-deep">
                       <CalendarDays className="size-4" aria-hidden="true" />
-                      <time dateTime={post.date}>{formatDate(post.date)}</time>
+                      <time dateTime={post.date}>{calendarDateLabel(post.date, locale)}</time>
                     </p>
                     <h3 className="mt-2 text-2xl font-semibold leading-snug">
                       <Link to="/$slug" params={{ slug: post.slug }} className="hover:text-gold-deep">{copy(post.title)}</Link>

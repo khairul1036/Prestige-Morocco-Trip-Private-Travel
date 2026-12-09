@@ -57,6 +57,13 @@ for (let index = 0; index < cases.length; index += 6) {
     assert.match(html, /<title>[^<]+<\/title>/, path + " title");
     assert.match(html, /name="description" content="[^"]+"/, path + " description");
     assert.match(html, /rel="canonical"/, path + " canonical");
+    if (language !== "en" && path.endsWith("/faq")) {
+      assert.ok(html.includes(language === "fr" ? "Activités et visites" : "Actividades y lugares de interés"), path + " translated FAQ tab");
+    }
+    if (language !== "en" && path.endsWith("/tours/desert-adventure-zagora-and-draa-valley-from-marrakech")) {
+      const inclusions = html.slice(html.indexOf('id="included"'), html.indexOf('id="highlights"'));
+      assert.ok(inclusions.includes(language === "fr" ? "Transport privé en Mercedes-Benz Vito" : "Transporte privado en Mercedes-Benz Vito"), path + " translated tour inclusions");
+    }
     for (const alternate of ["en", "fr", "es", "x-default"]) {
       assert.match(html, new RegExp(`hreflang="${alternate}"`), path + " alternates");
     }

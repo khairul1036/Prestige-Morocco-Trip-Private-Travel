@@ -17,6 +17,7 @@ export function DocumentMetadata() {
     document.querySelector('meta[property="og:description"]')?.setAttribute("content", data.description);
     document.querySelector('meta[property="og:url"]')?.setAttribute("content", data.canonical);
     document.querySelector('meta[property="og:type"]')?.setAttribute("content", data.ogType);
+    document.querySelector('meta[property="og:locale"]')?.setAttribute("content", data.ogLocale);
     document.querySelector('link[rel="canonical"]')?.setAttribute("href", data.canonical);
     for (const { locale: language, href: alternate } of data.alternates) {
       let link = document.querySelector<HTMLLinkElement>(`link[data-locale-alternate][hreflang="${language}"]`);

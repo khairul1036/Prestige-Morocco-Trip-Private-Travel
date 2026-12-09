@@ -11,7 +11,7 @@ export const Route = createFileRoute("/book-online")({
   head: () =>
     pageHead({
       title: "Book online",
-      description: "Book online with Prestige Morocco Trip: Ourika Atlas Mountains and 3 valley day trip and Marrakech transfer, MAD 200 each.",
+      description: "Book the Ourika, Atlas Mountains and Three Valleys day trip or a Marrakech transfer with Prestige Morocco Trip. Each is listed at MAD 200.",
       path: "/book-online/",
     }),
   component: Page,
@@ -29,10 +29,10 @@ function Page() {
             <li key={s.id}>
               <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card">
                 <div className="aspect-[16/10] overflow-hidden">
-                  <SiteImg name={s.image} alt={copy(s.title)} className="size-full transition-transform duration-500 group-hover:scale-105" sizes="(min-width: 768px) 40vw, 100vw" />
+                  <SiteImg name={s.image} alt={copy(s.displayTitle)} className="size-full transition-transform duration-500 group-hover:scale-105" sizes="(min-width: 768px) 40vw, 100vw" />
                 </div>
                 <div className="flex flex-1 flex-col p-6">
-                  <h3 className="text-xl font-semibold">{copy(s.title)}</h3>
+                  <h3 className="text-xl font-semibold">{copy(s.displayTitle)}</h3>
                   <p className="mt-2 flex items-center gap-2 text-muted-foreground">
                     <Clock className="size-4 text-gold-deep" aria-hidden="true" /> {copy(s.duration)}
                   </p>

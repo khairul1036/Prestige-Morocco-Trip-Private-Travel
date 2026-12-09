@@ -2,27 +2,32 @@
  "9800a0-15420c6fafaf48a8bf187db7e2e71668mv2-compres": {
   "url": "/assets/9800a0-15420c6fafaf48a8bf187db7e2e71668mv2-compres.webp",
   "w": 1200,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-15420c6fafaf48a8bf187db7e2e71668mv2-compres-640.webp"
  },
  "9800a0-1c26d2e6070b4671af2e677752eb219emv2-compres": {
   "url": "/assets/9800a0-1c26d2e6070b4671af2e677752eb219emv2-compres.webp",
   "w": 1280,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-1c26d2e6070b4671af2e677752eb219emv2-compres-640.webp"
  },
  "9800a0-1f452da338ca4f79ad0dfcb9e38cf8eemv2-compres": {
   "url": "/assets/9800a0-1f452da338ca4f79ad0dfcb9e38cf8eemv2-compres.webp",
   "w": 1066,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-1f452da338ca4f79ad0dfcb9e38cf8eemv2-compres-640.webp"
  },
  "9800a0-211e0c4acbce4ab9b9642c5abcaf3b74mv2-compres-2": {
   "url": "/assets/9800a0-211e0c4acbce4ab9b9642c5abcaf3b74mv2-compres-2.webp",
   "w": 1067,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-211e0c4acbce4ab9b9642c5abcaf3b74mv2-compres-2-640.webp"
  },
  "9800a0-211e0c4acbce4ab9b9642c5abcaf3b74mv2-compres": {
   "url": "/assets/9800a0-211e0c4acbce4ab9b9642c5abcaf3b74mv2-compres.webp",
   "w": 1067,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-211e0c4acbce4ab9b9642c5abcaf3b74mv2-compres-640.webp"
  },
  "9800a0-297db2abcdb14895b4ac0453c78c452d-mv2": {
   "url": "/assets/9800a0-297db2abcdb14895b4ac0453c78c452d-mv2.webp",
@@ -32,7 +37,8 @@
  "9800a0-29c0caed63e7468f8ee7255a8fa30846mv2-compres": {
   "url": "/assets/9800a0-29c0caed63e7468f8ee7255a8fa30846mv2-compres.webp",
   "w": 853,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-29c0caed63e7468f8ee7255a8fa30846mv2-compres-640.webp"
  },
  "9800a0-2a7b607686054cd9a7925fd1438379demv2-compres": {
   "url": "/assets/9800a0-2a7b607686054cd9a7925fd1438379demv2-compres.webp",
@@ -42,37 +48,44 @@
  "9800a0-2ed8024fec18474e8cc62b23bfd2e165mv2-compres": {
   "url": "/assets/9800a0-2ed8024fec18474e8cc62b23bfd2e165mv2-compres.webp",
   "w": 1165,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-2ed8024fec18474e8cc62b23bfd2e165mv2-compres-640.webp"
  },
  "9800a0-41166ba5f9f949d8a56790bac7ecd6b2mv2-compres": {
   "url": "/assets/9800a0-41166ba5f9f949d8a56790bac7ecd6b2mv2-compres.webp",
   "w": 1066,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-41166ba5f9f949d8a56790bac7ecd6b2mv2-compres-640.webp"
  },
  "9800a0-46eda42ddca44407b08a1d42f41d9382mv2-compres": {
   "url": "/assets/9800a0-46eda42ddca44407b08a1d42f41d9382mv2-compres.webp",
   "w": 1064,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-46eda42ddca44407b08a1d42f41d9382mv2-compres-640.webp"
  },
  "9800a0-47de9e30a5bb49ccb6ab4484af4e95ec-mv2": {
   "url": "/assets/9800a0-47de9e30a5bb49ccb6ab4484af4e95ec-mv2.webp",
   "w": 1600,
-  "h": 900
+  "h": 900,
+  "small": "/assets/responsive/9800a0-47de9e30a5bb49ccb6ab4484af4e95ec-mv2-640.webp"
  },
  "9800a0-4fa8b47e305e4733b8710d50606b8319mv2-compres": {
   "url": "/assets/9800a0-4fa8b47e305e4733b8710d50606b8319mv2-compres.webp",
   "w": 800,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-4fa8b47e305e4733b8710d50606b8319mv2-compres-640.webp"
  },
  "9800a0-53f9d04353a1481db7ed095bb62cec8bmv2-compres": {
   "url": "/assets/9800a0-53f9d04353a1481db7ed095bb62cec8bmv2-compres.webp",
   "w": 1067,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-53f9d04353a1481db7ed095bb62cec8bmv2-compres-640.webp"
  },
  "9800a0-6ae12541b80449518a3037231803ee1c-mv2": {
   "url": "/assets/9800a0-6ae12541b80449518a3037231803ee1c-mv2.webp",
   "w": 1600,
-  "h": 1284
+  "h": 1284,
+  "small": "/assets/responsive/9800a0-6ae12541b80449518a3037231803ee1c-mv2-640.webp"
  },
  "9800a0-6b54eb8dda1b4e25a4bf9f30775765e1mv2-compres": {
   "url": "/assets/9800a0-6b54eb8dda1b4e25a4bf9f30775765e1mv2-compres.webp",
@@ -82,7 +95,8 @@
  "9800a0-6b84e7d2282146dc81c0826fed1c348dmv2-compres": {
   "url": "/assets/9800a0-6b84e7d2282146dc81c0826fed1c348dmv2-compres.webp",
   "w": 1200,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-6b84e7d2282146dc81c0826fed1c348dmv2-compres-640.webp"
  },
  "9800a0-7add1633f6284b2ca747f48d4c903ee8-mv2": {
   "url": "/assets/9800a0-7add1633f6284b2ca747f48d4c903ee8-mv2.webp",
@@ -92,62 +106,74 @@
  "9800a0-8252d5c26fb8426f965f67b8e6bef3a3-mv2": {
   "url": "/assets/9800a0-8252d5c26fb8426f965f67b8e6bef3a3-mv2.webp",
   "w": 1600,
-  "h": 925
+  "h": 925,
+  "small": "/assets/responsive/9800a0-8252d5c26fb8426f965f67b8e6bef3a3-mv2-640.webp"
  },
  "9800a0-9bf776532cba4edc87e02dcb44e3adeemv2-compres": {
   "url": "/assets/9800a0-9bf776532cba4edc87e02dcb44e3adeemv2-compres.webp",
   "w": 1200,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-9bf776532cba4edc87e02dcb44e3adeemv2-compres-640.webp"
  },
  "9800a0-a7ad7a63ccb541408762205a643a0030mv2-compres": {
   "url": "/assets/9800a0-a7ad7a63ccb541408762205a643a0030mv2-compres.webp",
   "w": 900,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-a7ad7a63ccb541408762205a643a0030mv2-compres-640.webp"
  },
  "9800a0-b00137773d744ac9866910fc8a88c0b2-mv2": {
   "url": "/assets/9800a0-b00137773d744ac9866910fc8a88c0b2-mv2.webp",
   "w": 1096,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-b00137773d744ac9866910fc8a88c0b2-mv2-640.webp"
  },
  "9800a0-b00137773d744ac9866910fc8a88c0b2mv2-compres-2": {
   "url": "/assets/9800a0-b00137773d744ac9866910fc8a88c0b2mv2-compres-2.webp",
   "w": 1096,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-b00137773d744ac9866910fc8a88c0b2mv2-compres-2-640.webp"
  },
  "9800a0-b00137773d744ac9866910fc8a88c0b2mv2-compres": {
   "url": "/assets/9800a0-b00137773d744ac9866910fc8a88c0b2mv2-compres.webp",
   "w": 1096,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-b00137773d744ac9866910fc8a88c0b2mv2-compres-640.webp"
  },
  "9800a0-e38b129fb5314240916eb9e8db0c8653mv2-compres": {
   "url": "/assets/9800a0-e38b129fb5314240916eb9e8db0c8653mv2-compres.webp",
   "w": 1200,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-e38b129fb5314240916eb9e8db0c8653mv2-compres-640.webp"
  },
  "9800a0-e729151e80014e2791ab35d49fba20b2-mv2": {
   "url": "/assets/9800a0-e729151e80014e2791ab35d49fba20b2-mv2.webp",
   "w": 1200,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-e729151e80014e2791ab35d49fba20b2-mv2-640.webp"
  },
  "9800a0-e729151e80014e2791ab35d49fba20b2mv2-compres": {
   "url": "/assets/9800a0-e729151e80014e2791ab35d49fba20b2mv2-compres.webp",
   "w": 1200,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-e729151e80014e2791ab35d49fba20b2mv2-compres-640.webp"
  },
  "9800a0-e791bfecbd294165860394db2315bc3fmv2-1-compr": {
   "url": "/assets/9800a0-e791bfecbd294165860394db2315bc3fmv2-1-compr.webp",
   "w": 1066,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-e791bfecbd294165860394db2315bc3fmv2-1-compr-640.webp"
  },
  "9800a0-e791bfecbd294165860394db2315bc3fmv2-compres": {
   "url": "/assets/9800a0-e791bfecbd294165860394db2315bc3fmv2-compres.webp",
   "w": 1066,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-e791bfecbd294165860394db2315bc3fmv2-compres-640.webp"
  },
  "9800a0-fbce00b332ef48d3b75f90e78b75e406mv2-compres": {
   "url": "/assets/9800a0-fbce00b332ef48d3b75f90e78b75e406mv2-compres.webp",
   "w": 1200,
-  "h": 1600
+  "h": 1600,
+  "small": "/assets/responsive/9800a0-fbce00b332ef48d3b75f90e78b75e406mv2-compres-640.webp"
  },
  "about-1": {
   "url": "/assets/about-1.webp",
@@ -237,7 +263,8 @@
  "bg-camels": {
   "url": "/assets/bg-camels.webp",
   "w": 1006,
-  "h": 630
+  "h": 630,
+  "small": "/assets/responsive/bg-camels-640.webp"
  },
  "bg-hero": {
   "url": "/assets/bg-hero.webp",
@@ -262,7 +289,8 @@
  "hero-poster": {
   "url": "/assets/hero-poster.webp",
   "w": 1280,
-  "h": 720
+  "h": 720,
+  "small": "/assets/responsive/hero-poster-640.webp"
  },
  "hero": {
   "url": "/assets/hero.mp4",
@@ -295,14 +323,18 @@
   "h": 369
  },
  "svc-airport": {
-  "url": "/assets/svc-airport.webp",
-  "w": 292,
-  "h": 264
+  "url": "/assets/new/fleet-van-airport.webp",
+  "w": 1200,
+  "h": 1121,
+  "alt": "Black fleet van parked beside an aircraft",
+  "small": "/assets/new/fleet-van-airport-640.webp"
  },
  "svc-city": {
-  "url": "/assets/svc-city.webp",
-  "w": 292,
-  "h": 264
+  "url": "/assets/new/fleet-lineup.webp",
+  "w": 1006,
+  "h": 670,
+  "alt": "Prestige Morocco Trip fleet lined up at dusk",
+  "small": "/assets/new/fleet-lineup-640.webp"
  },
  "svc-daytrips": {
   "url": "/assets/svc-daytrips.webp",
@@ -310,24 +342,32 @@
   "h": 246
  },
  "svc-hire": {
-  "url": "/assets/svc-hire.webp",
-  "w": 446,
-  "h": 316
+  "url": "/assets/new/fleet-mercedes-vans.webp",
+  "w": 720,
+  "h": 480,
+  "alt": "Mercedes vans lined up outside",
+  "small": "/assets/new/fleet-mercedes-vans-640.webp"
  },
  "svc-luxury": {
-  "url": "/assets/svc-luxury.webp",
-  "w": 292,
-  "h": 264
+  "url": "/assets/new/fleet-lineup.webp",
+  "w": 1006,
+  "h": 670,
+  "alt": "Prestige Morocco Trip fleet lined up at dusk",
+  "small": "/assets/new/fleet-lineup-640.webp"
  },
  "svc-private": {
-  "url": "/assets/svc-private.webp",
-  "w": 265,
-  "h": 246
+  "url": "/assets/new/fleet-lineup.webp",
+  "w": 1006,
+  "h": 670,
+  "alt": "Prestige Morocco Trip fleet lined up at dusk",
+  "small": "/assets/new/fleet-lineup-640.webp"
  },
  "svc-professional": {
-  "url": "/assets/svc-professional.webp",
-  "w": 292,
-  "h": 264
+  "url": "/assets/new/fleet-mercedes-vans.webp",
+  "w": 720,
+  "h": 480,
+  "alt": "Mercedes vans lined up outside",
+  "small": "/assets/new/fleet-mercedes-vans-640.webp"
  },
  "svc-sightseeing": {
   "url": "/assets/svc-sightseeing.webp",
@@ -345,9 +385,11 @@
   "h": 415
  },
  "transfer-book": {
-  "url": "/assets/transfer-book.webp",
-  "w": 452,
-  "h": 303
+  "url": "/assets/new/fleet-van-airport.webp",
+  "w": 1200,
+  "h": 1121,
+  "alt": "Black fleet van parked beside an aircraft",
+  "small": "/assets/new/fleet-van-airport-640.webp"
  },
  "transfer-casablanca": {
   "url": "/assets/transfer-casablanca.webp",
@@ -355,9 +397,11 @@
   "h": 224
  },
  "transfer-marrakech": {
-  "url": "/assets/transfer-marrakech.webp",
-  "w": 800,
-  "h": 500
+  "url": "/assets/new/marrakech-menara-terminal.webp",
+  "w": 1600,
+  "h": 1200,
+  "alt": "Entrance to Marrakech Menara Airport",
+  "small": "/assets/new/marrakech-menara-terminal-640.webp"
  },
  "vito-1": {
   "url": "/assets/vito-1.webp",
@@ -388,5 +432,26 @@
   "url": "/assets/logo-white.png",
   "w": 319,
   "h": 177
+ },
+ "fleet-mercedes-vans": {
+  "url": "/assets/new/fleet-mercedes-vans.webp",
+  "w": 720,
+  "h": 480,
+  "alt": "Mercedes vans lined up outside",
+  "small": "/assets/new/fleet-mercedes-vans-640.webp"
+ },
+ "fleet-van-interior": {
+  "url": "/assets/new/fleet-van-interior.webp",
+  "w": 1280,
+  "h": 960,
+  "alt": "Passenger seating inside a fleet van",
+  "small": "/assets/new/fleet-van-interior-640.webp"
+ },
+ "fleet-van-airport": {
+  "url": "/assets/new/fleet-van-airport.webp",
+  "w": 1200,
+  "h": 1121,
+  "alt": "Black fleet van parked beside an aircraft",
+  "small": "/assets/new/fleet-van-airport-640.webp"
  }
 }

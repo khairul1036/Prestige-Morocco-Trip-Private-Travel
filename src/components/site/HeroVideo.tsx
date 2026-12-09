@@ -8,22 +8,51 @@ import { SiteImg } from "./SiteImg";
 export function HeroVideo() {
   const copy = useCopy();
   const ref = useRef<HTMLVideoElement>(null);
+  const manuallyControlled = useRef(false);
   const [playing, setPlaying] = useState(false);
   const src = image("hero")?.url;
 
+  function play(video: HTMLVideoElement, url: string) {
+    if (!video.getAttribute("src")) video.src = url;
+    video.muted = true;
+    void video.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+  }
+
   useEffect(() => {
     const video = ref.current;
-    if (!video || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // React does not reliably set the muted attribute, and browsers only autoplay muted video.
-    video.muted = true;
-    video.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-  }, []);
+    const connection = (navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    }).connection;
+    if (!video || !src || connection?.saveData || /2g/.test(connection?.effectiveType ?? "")
+      || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let idleId: number | undefined;
+    let timerId: number | undefined;
+    const start = () => {
+      if (!manuallyControlled.current) play(video, src);
+    };
+    const afterLoad = () => {
+      if (typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(start, { timeout: 1800 });
+      } else {
+        timerId = window.setTimeout(start, 300);
+      }
+    };
+    if (document.readyState === "complete") afterLoad();
+    else window.addEventListener("load", afterLoad, { once: true });
+    return () => {
+      window.removeEventListener("load", afterLoad);
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (timerId !== undefined) window.clearTimeout(timerId);
+    };
+  }, [src]);
 
   function toggle() {
     const video = ref.current;
-    if (!video) return;
+    if (!video || !src) return;
+    manuallyControlled.current = true;
     if (video.paused) {
-      void video.play().then(() => setPlaying(true)).catch(() => undefined);
+      play(video, src);
     } else {
       video.pause();
       setPlaying(false);
@@ -34,9 +63,7 @@ export function HeroVideo() {
     <>
       <SiteImg name="hero-poster" alt="" priority sizes="100vw" className="absolute inset-0 -z-20 size-full" />
       {src && (
-        <video ref={ref} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} className="absolute inset-0 -z-20 size-full object-cover">
-          <source src={src} type="video/mp4" />
-        </video>
+        <video ref={ref} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} className="absolute inset-0 -z-20 size-full object-cover" />
       )}
       <button
         type="button"

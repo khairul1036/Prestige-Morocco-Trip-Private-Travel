@@ -13,15 +13,6 @@ export const Route = createFileRoute("/about-us")({
   component: Page,
 });
 
-const GALLERY_ALT = [
-  "Ouzoud waterfalls guided hike and boat trip",
-  "Hot air balloons over Marrakech",
-  "Merzouga desert camp",
-  "Mediterranean coast of Morocco",
-  "Ourika Valley in the Atlas Mountains",
-  "Agafay desert dinner show",
-];
-
 function Page() {
   const copy = useCopy();
   return (
@@ -40,7 +31,7 @@ function Page() {
           <div className="mt-6 space-y-5 text-lg leading-relaxed text-muted-foreground">
             {ABOUT.before.map((p) => <p key={p.slice(0, 40)}>{copy(p)}</p>)}
           </div>
-          <Lightbox layout="grid" className="my-10" images={ABOUT.gallery.map((name, i) => ({ name, alt: GALLERY_ALT[i] ?? "Morocco travel photo" }))} />
+          <Lightbox layout="grid" className="my-10" images={ABOUT.gallery.map(({ name, alt }) => ({ name, alt: copy(alt) }))} />
           <div className="space-y-5 text-lg leading-relaxed text-muted-foreground">
             {ABOUT.after.map((p) => <p key={p.slice(0, 40)}>{copy(p)}</p>)}
           </div>

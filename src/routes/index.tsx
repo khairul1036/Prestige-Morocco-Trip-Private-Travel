@@ -1,4 +1,5 @@
-import { useCopy } from "@/lib/i18n/react";
+import { useCopy, useLocale } from "@/lib/i18n/react";
+import { calendarDateLabel } from "@/lib/i18n/locales";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarDays, Compass, Heart, MapPinned, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -39,17 +40,9 @@ const TOP_DESTINATIONS = destinations()
   .filter((d) => d.image)
   .slice(0, 8);
 
-function formatDate(iso: string) {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}
-
 function Index() {
   const copy = useCopy();
+  const locale = useLocale();
   return (
     <>
       <section className="relative isolate flex min-h-[36rem] items-center overflow-hidden text-secondary-foreground md:min-h-[42rem]">
@@ -284,7 +277,7 @@ function Index() {
           {VEHICLES.map((v) => (
             <li key={v.id} className="group grid overflow-hidden rounded-xl border border-border bg-card shadow-card sm:grid-cols-[2fr_3fr]">
               <div className="aspect-[4/3] overflow-hidden sm:aspect-auto">
-                <SiteImg name={v.images[0]} alt={copy(v.name)} className="size-full transition-transform duration-500 group-hover:scale-105" sizes="(min-width: 768px) 20vw, 100vw" />
+                <SiteImg name={v.images[0]} alt={copy(v.name)} className="size-full object-contain" sizes="(min-width: 768px) 50vw, 100vw" />
               </div>
               <div className="p-6">
                 <h3 className="text-xl font-semibold">{copy(v.name)}</h3>
@@ -292,7 +285,7 @@ function Index() {
                   {v.specs.slice(0, 2).map(([k, val]) => (
                     <div key={k} className="flex gap-2">
                       <dt className="font-medium text-foreground">{copy(k)}:</dt>
-                      <dd>{val}</dd>
+                      <dd>{copy(val)}</dd>
                     </div>
                   ))}
                 </dl>
@@ -337,7 +330,7 @@ function Index() {
                 <div className="flex flex-1 flex-col p-6">
                   <p className="flex items-center gap-2 text-[0.95rem] text-gold-deep">
                     <CalendarDays className="size-4" aria-hidden="true" />
-                    <time dateTime={post.date}>{formatDate(post.date)}</time>
+                    <time dateTime={post.date}>{calendarDateLabel(post.date, locale)}</time>
                   </p>
                   <h3 className="mt-2 text-xl font-semibold leading-snug">
                     <Link to="/$slug" params={{ slug: post.slug }} className="hover:text-gold-deep">{copy(post.title)}</Link>

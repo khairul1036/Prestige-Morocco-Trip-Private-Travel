@@ -11,10 +11,11 @@ type Props = {
   layout?: "feature" | "grid";
   /** Shape of the large first photo; use a narrow one for small originals so they stay sharp. */
   featureClass?: string;
+  fit?: "cover" | "contain";
 };
 
 /** Photo gallery with a fullscreen viewer: arrows, keyboard and swipe. */
-export function Lightbox({ images, className, layout = "feature", featureClass = "aspect-[16/10] w-full" }: Props) {
+export function Lightbox({ images, className, layout = "feature", featureClass = "aspect-[16/10] w-full", fit = "cover" }: Props) {
   const copy = useCopy();
   const [open, setOpen] = useState<number | null>(null);
   const touchX = useRef<number | null>(null);
@@ -44,7 +45,7 @@ export function Lightbox({ images, className, layout = "feature", featureClass =
       aria-label={copy("Open photo {{v0}} of {{v1}} fullscreen", { v0: i + 1, v1: count })}
       className={cn("group relative block overflow-hidden rounded-xl", cls)}
     >
-      <SiteImg name={img.name} alt={copy(img.alt)} priority={priority} className="size-full transition-transform duration-500 group-hover:scale-105" sizes="(min-width: 1024px) 60vw, 100vw" />
+      <SiteImg name={img.name} alt={img.alt} priority={priority} className={cn("size-full transition-transform duration-500", fit === "contain" ? "object-contain" : "group-hover:scale-105")} sizes={i === 0 ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"} />
       <span className="absolute bottom-3 right-3 inline-flex size-10 items-center justify-center rounded-full bg-background/90 text-foreground shadow-card">
         <Expand className="size-4" aria-hidden="true" />
       </span>
@@ -78,11 +79,11 @@ export function Lightbox({ images, className, layout = "feature", featureClass =
         >
           <DialogTitle className="sr-only">{copy("Photo viewer")}</DialogTitle>
           <DialogDescription className="sr-only">
-            {copy(current?.alt)}{" "}{copy("— photo")}{" "}{(open ?? 0) + 1}{" "}{copy("of")}{" "}{count}
+            {copy("Photo {{number}} of {{total}}", { number: (open ?? 0) + 1, total: count })}
           </DialogDescription>
           {current && (
             <div className="flex size-full items-center justify-center p-4 sm:p-12">
-              <SiteImg name={current.name} alt={copy(current.alt)} className="max-h-full max-w-full bg-transparent object-contain" sizes="100vw" />
+              <SiteImg name={current.name} alt={current.alt} className="max-h-full max-w-full bg-transparent object-contain" sizes="100vw" />
             </div>
           )}
           <button type="button" onClick={() => setOpen(null)} aria-label={copy("Close photo viewer")} className="absolute right-4 top-4 inline-flex size-11 items-center justify-center rounded-full bg-background text-foreground">

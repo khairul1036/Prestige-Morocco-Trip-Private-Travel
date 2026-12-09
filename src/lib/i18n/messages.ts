@@ -26,9 +26,9 @@ export function makeI18n(locale: Locale, catalog: Catalog = {}) {
 
 export type Copy = <T extends string | null | undefined>(source: T, values?: TOptions) => T;
 
-export function copyFrom(i18n: ReturnType<typeof makeI18n>): Copy {
+export function copyFrom(i18n: ReturnType<typeof makeI18n>, translate = i18n.t): Copy {
   return (source, values) => {
     if (!source) return source;
-    return i18n.t(source, { ...values, defaultValue: source }) as typeof source;
+    return translate(source, { ...values, defaultValue: source }) as typeof source;
   };
 }

@@ -21,12 +21,12 @@ function Page() {
       <section className="container-site py-16 lg:py-20">
         <div className="mx-auto max-w-4xl text-center">
           <h2 className="text-3xl font-semibold md:text-[2.4rem]">{copy("Our fleet")}</h2>
-          <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{FLEET_INTRO}</p>
+          <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{copy(FLEET_INTRO)}</p>
         </div>
         <div className="mt-14 space-y-16">
           {VEHICLES.map((v, i) => (
             <article key={v.id} id={v.id} className="grid scroll-mt-32 items-start gap-10 lg:grid-cols-2">
-              <Lightbox className={i % 2 === 1 ? "lg:order-2" : ""} images={v.images.map((name, n) => ({ name, alt: copy("{{vehicle}} photo {{number}}", { vehicle: v.name, number: n + 1 }) }))} />
+              <Lightbox fit="contain" className={i % 2 === 1 ? "lg:order-2" : ""} images={v.images.map((name, n) => ({ name, alt: copy("{{vehicle}} photo {{number}}", { vehicle: v.name, number: n + 1 }) }))} />
               <div>
                 <h3 className="text-3xl font-semibold">{copy(v.name)}</h3>
                 <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{copy(v.text)}</p>

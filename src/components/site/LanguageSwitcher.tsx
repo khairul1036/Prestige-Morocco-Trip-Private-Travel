@@ -1,16 +1,32 @@
 import { useRouterState } from "@tanstack/react-router";
+import { useContext } from "react";
 import { ChevronDown } from "lucide-react";
-import { useCopy, useLocale } from "@/lib/i18n/react";
-import { LANGUAGES, LOCALES, LOCALE_PREFERENCE, localePath } from "@/lib/i18n/locales";
+import { LocaleSwitchContext, useCopy, useLocale } from "@/lib/i18n/react";
+import { LANGUAGES, LOCALES, localePath } from "@/lib/i18n/locales";
+import { getCatalog } from "@/lib/i18n/resources";
 
 export function LanguageSwitcher() {
   const copy = useCopy();
+  const switchLocale = useContext(LocaleSwitchContext);
   const locale = useLocale();
   const href = useRouterState({ select: (state) => state.location.href });
+  function preloadLanguages() {
+    for (const language of LOCALES) {
+      if (language !== locale && language !== "en") {
+        void getCatalog(language).catch(() => undefined);
+      }
+    }
+  }
+
   return (
-    <details className="relative z-50">
+    <details className="relative z-50" onToggle={(event) => {
+      if (event.currentTarget.open) preloadLanguages();
+    }}>
       <summary
         aria-label={copy("Choose language")}
+        onPointerEnter={(event) => {
+          if (event.pointerType === "mouse") preloadLanguages();
+        }}
         className="flex min-h-8 cursor-pointer list-none items-center gap-1.5 rounded-md px-2 font-medium hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden"
       >
         <span className="uppercase">{locale}</span>
@@ -26,8 +42,11 @@ export function LanguageSwitcher() {
               aria-current={locale === language ? "true" : undefined}
               className="block px-3 py-2 hover:bg-accent aria-[current=true]:font-semibold"
               onClick={(event) => {
-                if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-                try { window.localStorage.setItem(LOCALE_PREFERENCE, language); } catch { /* URL remains authoritative. */ }
+                if (!switchLocale || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+                event.preventDefault();
+                event.currentTarget.closest("details")?.removeAttribute("open");
+                const target = localePath(language, href);
+                void switchLocale(language, target).catch(() => window.location.assign(target));
               }}
             >
               {LANGUAGES[language].name}

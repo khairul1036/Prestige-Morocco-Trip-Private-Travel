@@ -1,9 +1,9 @@
-import { useCopy } from "@/lib/i18n/react";
+import { useCopy, useLocale } from "@/lib/i18n/react";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { submitBooking } from "@/lib/inquiries.functions";
-import { bookingSchema, fieldErrors, type BookingInput } from "@/lib/inquiry-schema";
+import { bookingSchema, fieldErrors, type FieldError, type BookingInput } from "@/lib/inquiry-schema";
 import { TRANSFERS, TRANSFER_PRICE, VEHICLES } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { Field, FormError, FormSuccess, Honeypot, inputClass, todayIso, useInquiry } from "./form-kit";
@@ -11,6 +11,7 @@ import { Stepper } from "./Stepper";
 
 export function TransferForm({ initialTransfer }: { initialTransfer?: string | undefined }) {
   const copy = useCopy();
+  const locale = useLocale();
   const [transferId, setTransferId] = useState(TRANSFERS.find((t) => t.id === initialTransfer)?.id ?? "");
   const [tripType, setTripType] = useState("One-way");
   const [pickup, setPickup] = useState("");
@@ -26,7 +27,7 @@ export function TransferForm({ initialTransfer }: { initialTransfer?: string | u
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, FieldError>>({});
   const inquiry = useInquiry<BookingInput>(submitBooking);
   const transfer = TRANSFERS.find((t) => t.id === transferId);
 
@@ -53,7 +54,7 @@ export function TransferForm({ initialTransfer }: { initialTransfer?: string | u
       },
       ...(website ? { website } : {}),
     });
-    const errs = parsed.success ? {} : fieldErrors(parsed.error, copy);
+    const errs = parsed.success ? {} : fieldErrors(parsed.error);
     if (!date) errs["travelDate"] = "Please choose the arrival date";
     if (!time) errs["time"] = "Please choose the arrival time";
     if (!pickup.trim()) errs["pickup"] = "Please enter the pickup location";
@@ -81,7 +82,7 @@ export function TransferForm({ initialTransfer }: { initialTransfer?: string | u
       className="grid grid-cols-1 gap-5 rounded-xl border border-border bg-card p-5 shadow-card sm:grid-cols-2 sm:p-8"
     >
       <Honeypot value={website} onChange={setWebsite} />
-      <Field label={copy("Choose your transfer")} required error={errors["service"]}>
+      <Field label={"Choose your transfer"} required error={errors["service"]}>
         {(p) => (
           <select {...p} value={transferId} onChange={(e) => setTransferId(e.target.value)} className={inputClass}>
             <option value="">{copy("Choose…")}</option>
@@ -93,7 +94,7 @@ export function TransferForm({ initialTransfer }: { initialTransfer?: string | u
           </select>
         )}
       </Field>
-      <Field label={copy("One-way or return")}>
+      <Field label={"One-way or return"}>
         {(p) => (
           <select {...p} value={tripType} onChange={(e) => setTripType(e.target.value)} className={inputClass}>
             <option value="One-way">{copy("One-way")}</option>
@@ -107,22 +108,22 @@ export function TransferForm({ initialTransfer }: { initialTransfer?: string | u
           <strong>{copy(transfer.airport)}</strong>
         </p>
       )}
-      <Field label={copy("Pickup location")} required error={errors["pickup"]}>
+      <Field label={"Pickup location"} required error={errors["pickup"]}>
         {(p) => <input {...p} value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder={copy("Airport, hotel, riad…")} maxLength={200} className={inputClass} />}
       </Field>
-      <Field label={copy("Drop-off location")} required error={errors["dropoff"]}>
+      <Field label={"Drop-off location"} required error={errors["dropoff"]}>
         {(p) => <input {...p} value={dropoff} onChange={(e) => setDropoff(e.target.value)} placeholder={copy("Hotel, riad, address…")} maxLength={200} className={inputClass} />}
       </Field>
-      <Field label={copy("Arrival date")} required error={errors["travelDate"]}>
-        {(p) => <input {...p} type="date" min={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />}
+      <Field label={"Arrival date"} required error={errors["travelDate"]}>
+        {(p) => <input {...p} type="date" lang={locale} min={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />}
       </Field>
-      <Field label={copy("Arrival time")} required error={errors["time"]}>
-        {(p) => <input {...p} type="time" value={time} onChange={(e) => setTime(e.target.value)} className={inputClass} />}
+      <Field label={"Arrival time"} required error={errors["time"]}>
+        {(p) => <input {...p} type="time" lang={locale} value={time} onChange={(e) => setTime(e.target.value)} className={inputClass} />}
       </Field>
-      <Field label={copy("Flight number")}>
+      <Field label={"Flight number"}>
         {(p) => <input {...p} value={flight} onChange={(e) => setFlight(e.target.value)} maxLength={20} className={inputClass} />}
       </Field>
-      <Field label={copy("Preferred vehicle")}>
+      <Field label={"Preferred vehicle"}>
         {(p) => (
           <select {...p} value={vehicle} onChange={(e) => setVehicle(e.target.value)} className={inputClass}>
             <option value="No preference">{copy("No preference")}</option>
@@ -132,22 +133,22 @@ export function TransferForm({ initialTransfer }: { initialTransfer?: string | u
           </select>
         )}
       </Field>
-      <Field label={copy("Number of passengers")} required error={errors["adults"]}>
+      <Field label={"Number of passengers"} required error={errors["adults"]}>
         {(p) => <Stepper id={p.id} value={passengers} min={1} onChange={setPassengers} label={copy("passengers")} />}
       </Field>
-      <Field label={copy("Luggage quantity")}>
+      <Field label={"Luggage quantity"}>
         {(p) => <Stepper id={p.id} value={luggage} min={0} onChange={setLuggage} label={copy("luggage")} />}
       </Field>
-      <Field label={copy("Full name")} required error={errors["fullName"]} className="sm:col-span-2">
+      <Field label={"Full name"} required error={errors["fullName"]} className="sm:col-span-2">
         {(p) => <input {...p} autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} maxLength={100} className={inputClass} />}
       </Field>
-      <Field label={copy("Email")} required error={errors["email"]}>
+      <Field label={"Email"} required error={errors["email"]}>
         {(p) => <input {...p} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={200} className={inputClass} />}
       </Field>
-      <Field label={copy("Phone number")} required error={errors["phone"]}>
+      <Field label={"Phone number"} required error={errors["phone"]}>
         {(p) => <input {...p} type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} className={inputClass} />}
       </Field>
-      <Field label={copy("Additional requirements")} error={errors["message"]} className="sm:col-span-2">
+      <Field label={"Additional requirements"} error={errors["message"]} className="sm:col-span-2">
         {(p) => <textarea {...p} value={message} onChange={(e) => setMessage(e.target.value)} rows={4} maxLength={2000} className={cn(inputClass, "h-auto py-3")} />}
       </Field>
       <div className="space-y-4 sm:col-span-2">

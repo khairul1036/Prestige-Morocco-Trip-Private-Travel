@@ -2,12 +2,6 @@ import { act } from "react";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HeroTransferForm } from "@/components/site/HeroTransferForm";
-import * as inquiries from "@/lib/inquiries.functions";
-
-vi.mock("@/lib/inquiries.functions", () => ({
-  submitBooking: vi.fn(),
-  submitContact: vi.fn(),
-}));
 
 function setFieldValue(el: HTMLElement, value: string) {
   const proto =
@@ -23,6 +17,7 @@ function setFieldValue(el: HTMLElement, value: string) {
 describe("HeroTransferForm", () => {
   afterEach(() => {
     cleanup();
+    vi.unstubAllGlobals();
   });
 
   it("renders all required fields and Book Now button", () => {
@@ -51,7 +46,8 @@ describe("HeroTransferForm", () => {
   });
 
   it("submits a complete airport transfer booking", async () => {
-    const mockSubmit = vi.mocked(inquiries.submitBooking).mockResolvedValueOnce({ ok: true });
+    const fetchInquiry = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ ok: true }));
+    vi.stubGlobal("fetch", fetchInquiry);
     const futureDate = new Date(Date.now() + 86_400_000 * 3).toISOString().slice(0, 10);
 
     const view = render(<HeroTransferForm />);
@@ -75,28 +71,30 @@ describe("HeroTransferForm", () => {
 
     await act(async () => {
       view.getByRole("button", { name: /confirm booking/i }).click();
+      await vi.dynamicImportSettled();
     });
 
-    await vi.waitFor(() => {
-      expect(mockSubmit).toHaveBeenCalledWith({
-        data: expect.objectContaining({
-          kind: "transfer",
-          pickup: "Marrakech Menara Airport (RAK)",
-          dropoff: "La Mamounia Hotel",
-          travelDate: futureDate,
-          adults: 4,
-          fullName: "Amina El Fassi",
-          email: "amina@example.com",
-          phone: "+212 600 123456",
-          details: {
-            pickupTime: "14:30",
-            vehicle: "Toyota Prado TX",
-            passengers: "4",
-          },
-        }),
-      });
+    expect(view.getByText(/your transfer request has been sent/i)).toBeInTheDocument();
+    expect(fetchInquiry).toHaveBeenCalledExactlyOnceWith("/api/inquiries", expect.objectContaining({
+      method: "POST",
+    }));
+    expect(JSON.parse(String(fetchInquiry.mock.calls[0]?.[1]?.body))).toEqual({
+      type: "booking",
+      data: expect.objectContaining({
+        kind: "transfer",
+        pickup: "Marrakech Menara Airport (RAK)",
+        dropoff: "La Mamounia Hotel",
+        travelDate: futureDate,
+        adults: 4,
+        fullName: "Amina El Fassi",
+        email: "amina@example.com",
+        phone: "+212 600 123456",
+        details: {
+          pickupTime: "14:30",
+          vehicle: "Toyota Prado TX",
+          passengers: "4",
+        },
+      }),
     });
-
-    expect(await view.findByText(/transfer booking confirmed/i)).toBeInTheDocument();
   });
 });

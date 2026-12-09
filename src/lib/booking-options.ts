@@ -55,7 +55,7 @@ export function serviceLabel(option: ServiceOption | undefined, copy: Copy): str
   const tour = TOURS.find((item) => item.slug === option.id);
   if (tour) return `${copy(tour.title)} (${copy(tour.durationLabel)})`;
   const online = ONLINE_SERVICES.find((item) => item.id === option.id);
-  if (online) return `${copy(online.title)} - ${copy(online.duration)}`;
+  if (online) return `${copy(online.displayTitle)} - ${copy(online.duration)}`;
   return copy(option.label);
 }
 

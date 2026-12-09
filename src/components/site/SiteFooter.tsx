@@ -90,7 +90,7 @@ export function SiteFooter() {
           <ul className="mt-5 space-y-4">
             <li className="flex gap-3">
               <MapPin className="mt-1 size-5 shrink-0 text-primary" aria-hidden="true" />
-              <span className="text-secondary-foreground/80">{SITE.address}</span>
+              <span className="text-secondary-foreground/80">{copy(SITE.address)}</span>
             </li>
             <li className="flex gap-3">
               <Phone className="mt-1 size-5 shrink-0 text-primary" aria-hidden="true" />

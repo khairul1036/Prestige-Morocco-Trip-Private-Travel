@@ -7,12 +7,16 @@ const args = new Set(process.argv.slice(2));
 const locales = ["fr", "es"];
 const directory = "src/locales";
 const models = { fr: "Xenova/opus-mt-en-fr", es: "onnx-community/opus-mt-en-es" };
-const read = path => JSON.parse(readFileSync(path, "utf8"));
+const utf8 = new TextDecoder("utf-8", { fatal: true });
+const readText = path => utf8.decode(readFileSync(path));
+const read = path => JSON.parse(readText(path));
 const catalog = locale => directory + "/" + locale + ".json";
 const messages = new Set();
 const content = Object.create(null);
+const reviewed = read("scripts/localization-edits.json");
+const sharedCopy = read("scripts/localization-shared.json");
 const names = new Set(["title", "subtitle", "label", "navLabel", "heading", "text",
-  "description", "alt", "placeholder", "cta", "eyebrow", "intro", "message", "excerpt"]);
+  "description", "alt", "placeholder", "aria-label", "cta", "eyebrow", "intro", "message", "excerpt"]);
 const skipFields = new Set(["slug", "id", "categoryId", "type", "groupId", "image", "src",
   "url", "date", "to", "t", "icon", "phone", "email"]);
 const protectedText = /(?:Prestige Morocco Trip|WhatsApp|Facebook|Instagram|Toyota (?:Land Cruiser )?Prado TX|Mercedes(?: - Benz| Benz)? Vito|https?:\/\/[^\s<>]+|[\w.+-]+@[\w.-]+\.[\p{L}]{2,}|\{\{\w+\}\}|#[\p{L}\p{N}_]+|[\d.,]+\s*(?:EUR|MAD|USD|€)|(?:EUR|MAD|USD|€)\s*[\d.,]+)/gu;
@@ -46,6 +50,7 @@ for (const collection of ["tours", "blog", "faq", "legal"]) {
     for (const [id, entry] of Object.entries(data)) indexRecord(collection, id, entry);
   }
 }
+for (const { alt } of Object.values(read("src/content/images.json"))) add(alt);
 
 // Optional export of explicitly public Wix CMS fields. The exporter supplies Wix _id values.
 if (existsSync("src/content/wix-localization.json")) {
@@ -57,13 +62,14 @@ if (existsSync("src/content/wix-localization.json")) {
 }
 
 function scan(path) {
-  const source = ts.createSourceFile(path, readFileSync(path, "utf8"), ts.ScriptTarget.Latest, true);
-  const curated = /src\/lib\/(site|catalog|booking-options|inquiry-schema|inquiries.functions)\.ts$/.test(path);
+  const source = ts.createSourceFile(path, readText(path), ts.ScriptTarget.Latest, true);
+  const curated = /src\/lib\/(site|catalog|booking-options|inquiry-validation|inquiry-schema|inquiries.functions)\.ts$/.test(path);
   function walk(node) {
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
       const parent = node.parent;
-      const name = ts.isPropertyAssignment(parent) || ts.isJsxAttribute(parent)
-        ? parent.name.getText(source).replace(/["']/g, "") : "";
+      const attribute = ts.isJsxExpression(parent) ? parent.parent : parent;
+      const name = ts.isPropertyAssignment(parent) || ts.isJsxAttribute(attribute)
+        ? attribute.name.getText(source).replace(/["']/g, "") : "";
       const call = ts.isCallExpression(parent) ? parent.expression.getText(source) : "";
       const conditional = ts.isConditionalExpression(parent) && ts.isCallExpression(parent.parent)
         && parent.parent.expression.getText(source) === "copy" && parent.parent.arguments[0] === parent;
@@ -82,7 +88,7 @@ function scan(path) {
 for (const dir of ["src/routes", "src/components/site", "src/components/ui", "src/lib/i18n"]) {
   for (const name of readdirSync(dir).filter(name => /\.[tj]sx?$/.test(name))) scan(dir + "/" + name);
 }
-for (const file of ["site", "catalog", "booking-options", "inquiry-schema", "inquiries.functions"]) scan("src/lib/" + file + ".ts");
+for (const file of ["site", "catalog", "booking-options", "inquiry-validation", "inquiry-schema", "inquiries.functions"]) scan("src/lib/" + file + ".ts");
 if (existsSync("scripts/localization-extra.json")) for (const value of read("scripts/localization-extra.json")) add(value);
 
 function save(path, value) {
@@ -99,8 +105,18 @@ function isMalformed(source, value) {
   return unexpectedMarkup || repetition || /&(?:t|gt|lt);|\bEbark\b|eseses/u.test(value);
 }
 
+function isCorrupted(value) {
+  return /\uFFFD|[\u0080-\u009F]|Ã[\u0080-\u00BF]|Â[\u0080-\u00BF]|â[€‚„]|ðŸ/u.test(value)
+    || /(?:[\p{L}\p{N}]\?+[\p{L}\p{N}]|(?:^|\s)\?(?=[\p{L}])|[\p{L}][?.]?\?\s+(?=\p{Ll}))/u.test(value);
+}
+
 function normalizeTranslation(value) {
   return value.trim().replace(/[ \t]{2,}/g, " ");
+}
+function invalidTranslation(locale, key, value) {
+  return typeof value !== "string" || !value.trim() || isCorrupted(value) || isMalformed(key, value)
+    || value === key && !sharedCopy[locale].includes(key)
+    || [...key.matchAll(/\{\{\w+\}\}/g)].some(([marker]) => !value.includes(marker));
 }
 mkdirSync(directory, { recursive: true });
 const keys = [...messages].sort((a, b) => a.localeCompare(b, "en") || (a < b ? -1 : 1));
@@ -112,10 +128,16 @@ if (args.has("--check")) {
     const stale = Object.keys(data).filter(key => !Object.hasOwn(en, key));
     const broken = keys.filter(key => [...key.matchAll(/\{\{\w+\}\}/g)].some(([marker]) => !data[key]?.includes(marker)));
     const malformed = locale === "en" ? [] : keys.filter(key => isMalformed(key, data[key]));
+    const corrupted = Object.entries(data).filter(([key, value]) => isCorrupted(key) || typeof value === "string" && isCorrupted(value)).map(([key]) => key);
+    const untranslated = locale === "en" ? [] : keys.filter(key => data[key] === key && !sharedCopy[locale].includes(key));
+    const damagedOverrides = locale === "en" ? [] : Object.entries(reviewed[locale])
+      .filter(([key, value]) => typeof value !== "string" || !value.trim() || isCorrupted(key) || isCorrupted(value))
+      .map(([key]) => key);
     const spacing = locale === "en" ? [] : keys.filter(key =>
       typeof data[key] === "string" && normalizeTranslation(data[key]) !== data[key]);
-    if (missing.length || stale.length || broken.length || malformed.length || spacing.length) {
-      console.error(locale, { missing, stale, broken, malformed, spacing });
+    if (missing.length || stale.length || broken.length || malformed.length || spacing.length ||
+        corrupted.length || untranslated.length || damagedOverrides.length) {
+      console.error(locale, { missing, stale, broken, malformed, spacing, corrupted, untranslated, damagedOverrides });
       process.exitCode = 1;
     }
   }
@@ -132,20 +154,29 @@ if (args.has("--check")) {
     const { env, pipeline } = await import(pathToFileURL(tool).href);
     env.cacheDir = "./.wix/localization-models";
     mkdirSync(env.cacheDir, { recursive: true });
-    const corrections = existsSync("scripts/localization-edits.json") ? read("scripts/localization-edits.json") : {};
     for (const locale of locales.filter(locale => !args.has("--fr") && !args.has("--es") || args.has("--" + locale))) {
       const modelId = models[locale];
       const checkpointFile = env.cacheDir + "/" + modelId.replace("/", "-") + "-greedy.json";
       const previous = {
         ...(existsSync(checkpointFile) ? read(checkpointFile) : {}),
-        ...(!args.has("--refresh") && existsSync(catalog(locale)) ? read(catalog(locale)) : {}),
+        ...reviewed[locale],
       };
-      const data = { ...previous, ...corrections[locale] };
+      const data = {
+        ...Object.fromEntries(Object.entries(previous).filter(([key, value]) => !invalidTranslation(locale, key, value))),
+        ...(existsSync(catalog(locale)) ? read(catalog(locale)) : {}),
+      };
       const pending = keys.filter(key => !Object.hasOwn(data, key));
-      const checkpoint = (destination = catalog(locale)) => save(
-        destination, Object.fromEntries(keys.filter(k => Object.hasOwn(data, k)).map(k => [k, normalizeTranslation(data[k])])),
+      const checkpoint = (destination) => save(
+        destination, Object.fromEntries(keys.filter(k => typeof data[k] === "string").map(k => [k, normalizeTranslation(data[k])])),
       );
-      if (pending.length === 0) { checkpoint(); continue; }
+      const publish = () => {
+        const invalid = keys.filter(key => invalidTranslation(locale, key, data[key]));
+        if (invalid.length) {
+          throw new Error(locale + " translations need review before saving: " + JSON.stringify(invalid));
+        }
+        checkpoint(catalog(locale));
+      };
+      if (pending.length === 0) { publish(); continue; }
       console.log(locale + ": translating " + pending.length + " missing strings");
       const model = await pipeline("translation", modelId, {
         dtype: "q8", session_options: { intraOpNumThreads: 4 },
@@ -180,7 +211,7 @@ if (args.has("--check")) {
         if (index % 160 === 0) console.log(locale + ": " + Math.min(index + batch.length, pending.length) + "/" + pending.length);
       }
       await model.dispose();
-      checkpoint();
+      publish();
     }
   }
 }

@@ -3,13 +3,14 @@ import { useId, useState, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { CheckCircle2, CircleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { fieldErrorLabel, type FieldError } from "@/lib/inquiry-validation";
 
 export const inputClass =
   "h-12 w-full min-w-0 rounded-md border border-input bg-background px-3.5 text-base text-foreground outline-hidden transition-colors placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-ring/40 aria-invalid:border-destructive";
 
 type FieldProps = {
   label: string;
-  error?: string | undefined;
+  error?: FieldError | undefined;
   required?: boolean;
   className?: string;
   children: (props: { id: string; "aria-invalid": boolean; "aria-describedby"?: string }) => ReactNode;
@@ -28,7 +29,7 @@ export function Field({ label, error, required, className, children }: FieldProp
       {children({ id, "aria-invalid": Boolean(error), ...(error ? { "aria-describedby": errId } : {}) })}
       {error && (
         <p id={errId} className="text-sm text-destructive">
-          {copy(error)}
+          {fieldErrorLabel(error, copy)}
         </p>
       )}
     </div>

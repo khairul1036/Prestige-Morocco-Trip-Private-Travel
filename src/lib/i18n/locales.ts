@@ -32,6 +32,10 @@ export function localePath(locale: Locale, path: string): string {
 
 export function travelDateLabel(value: string, locale: Locale): string {
   if (!value || locale === "en") return value;
+  return calendarDateLabel(value, locale);
+}
+
+export function calendarDateLabel(value: string, locale: Locale): string {
   const date = new Date(value + "T00:00:00Z");
   return Number.isNaN(date.valueOf()) ? value : new Intl.DateTimeFormat(LANGUAGES[locale].intl, {
     dateStyle: "long",

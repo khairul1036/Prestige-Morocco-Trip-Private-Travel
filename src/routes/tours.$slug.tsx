@@ -1,4 +1,4 @@
-import { useCopy } from "@/lib/i18n/react";
+import { useCopy, useLocale } from "@/lib/i18n/react";
 import { useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Check, Clock, Mail, MapPin, Navigation, Phone, Star } from "lucide-react";
@@ -65,6 +65,7 @@ function TourNotFound() {
 
 function BookingCard({ tour }: { tour: Tour }) {
   const copy = useCopy();
+  const locale = useLocale();
   const [date, setDate] = useState("");
   const [adults, setAdults] = useState(2);
   return (
@@ -76,7 +77,7 @@ function BookingCard({ tour }: { tour: Tour }) {
       </div>
       <div className="space-y-4 p-6">
         <Field label={copy("Preferred travel date")}>
-          {(p) => <input {...p} type="date" min={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />}
+          {(p) => <input {...p} type="date" lang={locale} min={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />}
         </Field>
         <Field label={copy("Number of travelers")}>
           {(p) => <Stepper id={p.id} value={adults} min={1} onChange={setAdults} label={copy("travelers")} />}
@@ -135,7 +136,7 @@ function TourPage() {
       <div className="container-site grid gap-10 py-14 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:py-16">
         <div className="min-w-0">
           <Lightbox
-            images={[{ name: tour.image, alt: tour.title }]}
+            images={[{ name: tour.image, alt: copy(tour.title) }]}
             {...(smallPhoto ? { featureClass: "aspect-[3/5] w-full max-w-[15rem]" } : {})}
           />
 
@@ -216,7 +217,7 @@ function TourPage() {
                 {tour.inclusions.map((x) => (
                   <li key={x} className="flex gap-3 rounded-md bg-muted p-3.5">
                     <Check className="mt-0.5 size-5 shrink-0 text-gold-deep" aria-hidden="true" />
-                    {x}
+                    {copy(x)}
                   </li>
                 ))}
               </ul>
@@ -230,7 +231,7 @@ function TourPage() {
                 {tour.highlights.map((x) => (
                   <li key={x} className="flex gap-3 text-lg text-muted-foreground">
                     <Star className="mt-1.5 size-4 shrink-0 fill-primary text-primary" aria-hidden="true" />
-                    {x}
+                    {copy(x)}
                   </li>
                 ))}
               </ul>
